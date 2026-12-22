@@ -2,7 +2,8 @@
 
 Sapphire Community Edition — a community-built OrangeFox recovery for the Xiaomi
 Redmi Note 13 4G. It uses a dedicated sapphire/sapphiren device tree and runs
-with the kernel modules already installed on your phone.
+with the kernel modules already installed on your phone. Works with matching
+stock 5.15, FirstKernel 6.18.x and FirstKernel 7.3.x kernel stacks.
 
 **Supported only:** `sapphire` and `sapphiren`. Do not flash on other models.
 

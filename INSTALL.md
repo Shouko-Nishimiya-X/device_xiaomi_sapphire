@@ -51,10 +51,11 @@ fastboot flash recovery_b /path/to/your/recovery_b.img
 ## Troubleshooting
 
 - **Bootloop at the logo / reboots to bootloader:** usually a kernel/module
-  mismatch between `boot` and `vendor_boot`/`vendor_dlkm`, or a very different
-  6.18 kernel with different module names. Flash matching `vendor_boot`/
-  `vendor_dlkm` for that kernel (or restore your previous recovery) and
-  regenerate the manifest for a new 6.18 kernel (see [TECHNICAL.md](TECHNICAL.md)).
+  mismatch between `boot` and `vendor_boot`/`vendor_dlkm`, or a kernel whose
+  stage1 module list has conflicting/missing modules or different names. Flash
+  matching `vendor_boot`/`vendor_dlkm` for that kernel (or restore your previous
+  recovery) and, for a new kernel, regenerate the manifest for its major.minor
+  (see [TECHNICAL.md](TECHNICAL.md)).
 - **Touch not responding:** confirm the kernel matches sapphire's
   `focaltech_ts_i2c.ko` and that `TW_LOAD_VENDOR_MODULES` loads the touch stack
   from `vendor_dlkm`. Do not load the generic `focaltech_fts_i2c.ko` (blocklisted
@@ -74,12 +75,15 @@ When reporting an issue, include model/codename, kernel version/build
 - **Unofficial** build signed with the OrangeFox tree's test keys; not an official
   OrangeFox release.
 - The stage1 manifest targets major.minor **6.18** and FirstKernel 6.18 module
-  names. It ships no binaries, but an exotic 6.18 kernel with an incompatible
-  module set may require regenerating it.
-- The stock 5.15 kernel path uses the phone's `vendor_boot` list; a full QEMU boot
-  test was not possible because the stock kernel depends on real hardware (flat
-  metadata path selection was verified). Community testing on stock/Lunaris is
-  welcome.
+  names; other kernel versions (5.15, 7.3, newer) ignore it and use the flat
+  module list from `vendor_boot`. An exotic kernel with an incompatible module
+  set may require regenerating the manifest for its version.
+- FirstKernel 7.3.x is QEMU-validated with a local 7.3.2 build (204 stage1
+  modules, second stage and recovery service); on-device validation is still
+  pending. The stock 5.15 path uses the phone's `vendor_boot` list; a full QEMU
+  boot test was not possible because the stock kernel depends on real hardware
+  (flat metadata path selection was verified). Community testing on
+  stock/Lunaris is welcome.
 - Supported devices: **sapphire/sapphiren** only. Do not use on `topaz`, `tapas`,
   `creek` or other models.
 - This project does not modify the ROM or root the system; Magisk/ksud addons are

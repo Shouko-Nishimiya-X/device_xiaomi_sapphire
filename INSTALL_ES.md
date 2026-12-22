@@ -54,10 +54,10 @@ fastboot flash recovery_b /ruta/a/tu/recovery_b.img
 
 - **Bucle en el logo / reinicio a bootloader:** normalmente indica que el kernel
   de `boot` y los módulos de `vendor_boot`/`vendor_dlkm` no son del mismo build,
-  o que un kernel 6.18 muy distinto tiene nombres de módulos diferentes. Flashea
-  el `vendor_boot`/`vendor_dlkm` correspondientes al kernel (o vuelve al recovery
-  anterior) y, si es un kernel 6.18 nuevo, regenera el manifiesto (ver
-  [TECHNICAL.md](TECHNICAL.md)).
+  o que un kernel tiene una lista stage1 con módulos en conflicto/faltantes o
+  nombres distintos. Flashea el `vendor_boot`/`vendor_dlkm` correspondientes al
+  kernel (o vuelve al recovery anterior) y, si es un kernel nuevo, regenera el
+  manifiesto para su versión mayor.menor (ver [TECHNICAL.md](TECHNICAL.md)).
 - **Táctil sin respuesta:** verifica que el kernel sea compatible con
   `focaltech_ts_i2c.ko` de sapphire y que `TW_LOAD_VENDOR_MODULES` cargue el stack
   táctil desde `vendor_dlkm`. No uses el driver genérico `focaltech_fts_i2c.ko`
@@ -77,12 +77,16 @@ Para reportar un fallo, incluye modelo/codename, build y versión del kernel
 - Build **no oficial** firmada con las claves de test del árbol OrangeFox; no es
   una release oficial de OrangeFox.
 - El manifiesto de primera etapa es específico de la versión mayor.menor **6.18**
-  y de los nombres de módulos de FirstKernel 6.18. No empaqueta binarios, pero un
-  kernel 6.18 con un conjunto de módulos incompatible puede requerir regenerarlo.
-- El camino de kernel stock 5.15 usa el `vendor_boot` del teléfono; no se pudo
-  completar una prueba de arranque completa en QEMU porque el kernel stock
-  depende de hardware real (el camino de metadatos planos sí se verificó). Se
-  agradecen pruebas de la comunidad en stock/Lunaris.
+  y de los nombres de módulos de FirstKernel 6.18; otras versiones (5.15, 7.3,
+  más nuevas) lo ignoran y usan la lista plana de módulos del `vendor_boot`. Un
+  kernel con un conjunto de módulos incompatible puede requerir regenerar el
+  manifiesto para su versión.
+- FirstKernel 7.3.x está validado en QEMU con una build local 7.3.2 (204 módulos
+  stage1, segunda etapa y servicio `recovery`); la prueba en dispositivo real
+  sigue pendiente. El camino de kernel stock 5.15 usa el `vendor_boot` del
+  teléfono; no se pudo completar una prueba de arranque completa en QEMU porque
+  el kernel stock depende de hardware real (el camino de metadatos planos sí se
+  verificó). Se agradecen pruebas de la comunidad en stock/Lunaris.
 - Dispositivos soportados: solo **sapphire/sapphiren**. No lo uses en `topaz`,
   `tapas`, `creek` ni otros modelos.
 - Este proyecto no modifica la ROM ni rootifica el sistema; los addons incluidos

@@ -11,10 +11,20 @@ Android first-stage `init` looks for modules in:
    kernel.
 2. Otherwise, the flat `/lib/modules` directory supplied by `vendor_boot`.
 
+The recovery is not tied to a kernel major.minor. The `/lib/modules/6.18/`
+manifest only matches 6.18 kernels; other versions (stock 5.15, FirstKernel
+7.3 or newer) skip it and load the flat `/lib/modules` supplied by
+`vendor_boot`. Hardware modules are then loaded from `vendor_dlkm` at second
+stage. This is why the same ramdisk works across kernel versions as long as
+the kernel is for sapphire, the `vendor_boot` recovery module list is valid,
+`TW_LOAD_VENDOR_MODULES` names exist in `vendor_dlkm`, and the touch firmware
+stays in the ramdisk.
+
 This recovery ships **no `.ko` at all**:
 
-- For **6.18** kernels, `prebuilt/stage1-manifest-6.18/` is installed into the
-  ramdisk as `/lib/modules/6.18/`. It has only `modules.load.recovery`,
+- For **6.18** kernels (the only version matching the manifest),
+  `prebuilt/stage1-manifest-6.18/` is installed into the ramdisk as
+  `/lib/modules/6.18/`. It has only `modules.load.recovery`,
   `modules.dep`, `modules.softdep` and `modules.blocklist`. `modules.dep` uses
   absolute `/lib/modules/foo.ko: …` paths so `libmodprobe` loads the real regular
   files from the installed `vendor_boot`. The load list drops `xiaomi_touch.ko`
@@ -61,16 +71,33 @@ The tool reads metadata only and never copies a `.ko`.
 
 | Kernel / ROM in `boot` + `vendor_boot` | Status | Notes |
 |---|---|---|
+| **FirstKernel 7.3.x** (`Angelpro09xd/FirstKernel-4-Sapphire`, branch `FirstKernel-7.3`, e.g. 7.3.2) | Works | Its `modules.load.recovery` is already clean (no `xiaomi_touch.ko` / `focaltech_fts_i2c.ko`), so the 6.18 manifest is not needed and stage1 modules load from `vendor_boot`. QEMU-validated with a local 7.3.2 NoKSU build; on-device test pending. All 23 `TW_LOAD_VENDOR_MODULES` are present in the 7.3 `vendor_dlkm` (376 modules). |
 | **FirstKernel 6.18.x** (`Angelpro09xd/FirstKernel-4-Sapphire`), including current 6.18.68 builds | Works out of the box | The `/lib/modules/6.18/` manifest fixes FirstKernel's recovery stage1 list and TWRP loads the rest from `vendor_dlkm`. |
 | **FirstKernel 6.18.x with the kernel patch applied** | Works | The manifest stays valid and removes the dependency on `vendor_boot`'s recovery list. |
 | **Stock 5.15 kernel** (HyperOS / Lunaris 3.14 or stock-based ROMs) | Compatible | The 6.18 manifest is ignored; the stock `vendor_boot` modules are used. Community reports welcome. |
-| Other custom 6.18 kernels | Depends on module names | FirstKernel-derived kernels usually match. If the module set changed, regenerate the manifest. |
-| A 5.15 kernel with FirstKernel modules, or a 6.18 kernel with `vendor_boot`/`vendor_dlkm` from another build | **Not compatible** | Never mix kernel stacks: `vermagic` and modversion CRCs must match across `boot`, `vendor_boot` and `vendor_dlkm`. |
+| Other custom sapphire kernels (5.15, 6.18 or newer) | Depends on module names | FirstKernel-derived kernels usually match. If the stage1 module set changed, regenerate the manifest for that major.minor with `tools/gen_stage1_manifest.py`; if hardware module names changed, update `TW_LOAD_VENDOR_MODULES`. |
+| A 5.15 kernel with FirstKernel modules, or any kernel with `vendor_boot`/`vendor_dlkm` from another build | **Not compatible** | Never mix kernel stacks: `vermagic` and modversion CRCs must match across `boot`, `vendor_boot` and `vendor_dlkm`. |
+
+The 6.18 manifest is a fix for FirstKernel 6.18's conflicting stage1 list, not
+a requirement of the recovery. The recovery itself has no kernel-version lock:
+install a matching kernel stack (`boot` + `vendor_boot` + `vendor_dlkm`) and
+the same ramdisk adapts to it.
+
+### FirstKernel 7.3 build note
+
+Building FirstKernel 7.3.2 from the `FirstKernel-7.3` branch locally required
+commenting out bare `export` statements in the `audio-kernel` `Kbuild` files
+(`modules/qcom/opensource/audio-kernel/.../Kbuild` and
+`modules/xiaomi/opensource/sapphire-audio/.../Kbuild`). With Linux 7.3 kbuild
+and GNU Make 4.4, a bare `export` exports all make variables and breaks
+`$(shell ...)` expansion with `prerequisites cannot be defined in recipes`.
+The recovery itself needed no changes for 7.3.
 
 ## Differences from the OrangeFox `topaz` base tree
 
 - **Zero `.ko` in the ramdisk:** the 379 bundled FirstKernel modules and the two
-  loose `.ko` files from the old base tree were removed.
+  loose `.ko` files from the old base tree were removed, so the ramdisk is not
+  tied to one kernel build.
 - **Sapphire touch firmware:**
   `prebuilt/vendor/firmware/focaltech_ts_fw_samsung_ft3519t.bin` (version `0x2f`,
   69008 bytes, SHA-256

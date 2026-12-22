@@ -36,8 +36,10 @@ Compilado como **Sapphire Community Edition** con el device tree propio
 - **Sin módulos empaquetados:** no incluye archivos `.ko`; usa los módulos de
   `vendor_boot` y `vendor_dlkm` ya instalados en el teléfono, del mismo kernel
   que `boot`.
-- **Compatible de fábrica** con FirstKernel 6.18.x y kernels stock 5.15 (con
-  stacks de kernel que coincidan).
+- **Independiente de la versión del kernel (para sapphire):** no empaqueta
+  módulos; funciona con stock 5.15, FirstKernel 6.18.x y FirstKernel 7.3.x
+  usando los módulos instalados junto al kernel del teléfono (nunca mezcles
+  stacks de kernel).
 - **Respetuoso con los datos:** soporta descifrado FBE/`metadata` y `/data` F2FS
   con encriptación; no requiere wipes ni formateo.
 - **Soporte A/B completo** con `vendor_boot`, `init_boot`, `dtbo` y
@@ -56,11 +58,19 @@ Compilado como **Sapphire Community Edition** con el device tree propio
 
 | Kernel / ROM en `boot` + `vendor_boot` | Estado |
 |---|---|
-| FirstKernel 6.18.x (`Angelpro09xd/FirstKernel-4-Sapphire`), incluidas 6.18.68 | Funciona sin pasos extra |
-| FirstKernel 6.18.x con el parche stage1 touch-fix | Funciona |
-| Kernel stock 5.15 (HyperOS, Lunaris 3.14 o ROMs basadas en stock) | Compatible; se agradecen reportes |
-| Otros kernels 6.18 personalizados | Suele funcionar si derivan de FirstKernel; si no, regenerar el manifiesto |
+| **FirstKernel 7.3.x** (rama `FirstKernel-7.3`, p. ej. 7.3.2) | Funciona; validado en QEMU con 7.3.2, pendiente prueba en dispositivo |
+| **FirstKernel 6.18.x** (`Angelpro09xd/FirstKernel-4-Sapphire`), incluidas 6.18.68 | Funciona sin pasos extra |
+| **FirstKernel 6.18.x con el parche stage1 touch-fix** | Funciona |
+| **Kernel stock 5.15** (HyperOS, Lunaris 3.14 o ROMs basadas en stock) | Compatible; se agradecen reportes |
+| Otros kernels personalizados para sapphire (5.15, 6.18 o más nuevos) | Suele funcionar si la lista stage1 de módulos es válida y los nombres de módulos de hardware coinciden; si no, regenerar el manifiesto o ajustar `TW_LOAD_VENDOR_MODULES` |
 | Stacks de kernel mezclados (`boot`, `vendor_boot`, `vendor_dlkm` de builds distintas) | **No compatible** |
+
+El recovery está pensado para no depender de una versión concreta del kernel:
+como no incluye archivos `.ko`, usa los módulos que aportan el `vendor_boot` y
+el `vendor_dlkm` instalados. El manifiesto `/lib/modules/6.18/` solo aplica a
+kernels 6.18; 5.15, 7.3 y otras versiones usan la lista plana de módulos del
+`vendor_boot`. Si el kernel es para sapphire y los módulos de hardware mantienen
+nombres compatibles, no hace falta recompilar el recovery.
 
 Detalle en [TECHNICAL.md](TECHNICAL.md#compatibility) (inglés).
 
@@ -83,12 +93,14 @@ Pasos completos, cómo restaurar el recovery anterior y solución de problemas:
   `twrp_sapphire-eng`, rama `sapphire`.
 - **Validación:** compilada con `lunch twrp_sapphire-eng`; probada en QEMU
   aarch64 con el kernel real FirstKernel 6.18.68 (lista `modules.load.recovery`
-  actual y corregida); auditada como ramdisk/ZIP (0 `.ko`, firmware táctil,
-  créditos, instalador firmado); flasheada en `recovery_b` en un sapphire real,
-  donde Android 16 arrancó normal después. La prueba completa de recovery en
-  hardware se hizo sobre la build base sin `.ko` `b760282e…`, que comparte la
-  misma lógica de recovery/módulos. Detalle:
-  [RELEASE-NOTES.md](RELEASE-NOTES.md).
+  actual y corregida) y con una build local de FirstKernel 7.3.2
+  (`7.3.2-sapphire-FirstKernel`, NoKSU): 204 módulos stage1 cargados desde
+  `vendor_boot` sin errores, segunda etapa y servicio `recovery` iniciados;
+  auditada como ramdisk/ZIP (0 `.ko`, firmware táctil, créditos, instalador
+  firmado); flasheada en `recovery_b` en un sapphire real, donde Android 16
+  arrancó normal después. La prueba completa de recovery en hardware se hizo
+  sobre la build base sin `.ko` `b760282e…`, que comparte la misma lógica de
+  recovery/módulos. Detalle: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
 ## Créditos
 
