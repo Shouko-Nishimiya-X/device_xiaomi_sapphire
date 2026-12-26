@@ -47,6 +47,23 @@ quit() {
 	exit 0;
 }
 
+load_vibrator_driver() {
+	[ -d /sys/class/leds/vibrator ] && return 0;
+	local path1=/vendor/lib/modules/1.1;
+	local path2=/tmp/vendor/lib/modules;
+	local path3=/lib/modules;
+	local mods="leds-qpnp-vibrator-ldo-tz leds-qpnp-vibrator-ldo";
+	for m in $mods; do
+		[ "$(isloaded "$m")" = "1" ] && return 0;
+		modprobe -d $path1 $m &> /dev/null;
+		[ -d /sys/class/leds/vibrator ] && { LOGMSG "vibrator: loaded $m from $path1"; return 0; };
+		modprobe -d $path2 $m &> /dev/null;
+		[ -d /sys/class/leds/vibrator ] && { LOGMSG "vibrator: loaded $m from $path2"; return 0; };
+		modprobe -d $path3 $m &> /dev/null;
+		[ -d /sys/class/leds/vibrator ] && { LOGMSG "vibrator: loaded $m from $path3"; return 0; };
+	done
+}
+
 load_touch_drivers() {
 	local path1=/vendor/lib/modules/1.1;
 	local path2=/tmp/vendor/lib/modules;
@@ -81,6 +98,8 @@ run_ksu_spoof() {
 LOGMSG "- Running $0 on $(date)";
 
 run_ksu_spoof;
+
+load_vibrator_driver;
 
 load_touch_drivers;
 

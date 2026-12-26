@@ -32,10 +32,16 @@ on boot
     start unified-script
     setprop sys.usb.config adb
 
-# Haptic feedback
-on boot
+# Haptic feedback (wait for vibrator module on both 5.15 and 6.18)
+on property:twrp.modules.loaded=true
+    wait /sys/class/leds/vibrator/trigger 2
+    chmod 0666 /sys/class/leds/vibrator/trigger
+    chmod 0666 /sys/class/leds/vibrator/activate
+    chmod 0666 /sys/class/leds/vibrator/duration
+    chmod 0666 /sys/class/leds/vibrator/state
+    chmod 0666 /sys/class/leds/vibrator/brightness
     write /sys/class/leds/vibrator/trigger transient
-    start vibratorfeature-hal-service
+    restart vibratorfeature-hal-service
 
 on property:twrp.modules.loaded=true
     mkdir /firmware

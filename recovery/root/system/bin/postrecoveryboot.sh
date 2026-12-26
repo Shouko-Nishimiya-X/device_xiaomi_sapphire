@@ -19,7 +19,7 @@
 # 	Please maintain this if you use this script or any part of it
 #
 
-DEBUG=1;
+DEBUG=0;
 [ "$DEBUG" = "1" ] && set -o xtrace;
 
 LOGMSG() {

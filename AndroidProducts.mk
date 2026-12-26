@@ -7,7 +7,5 @@
 PRODUCT_MAKEFILES := $(LOCAL_DIR)/twrp_sapphire.mk
 
 COMMON_LUNCH_CHOICES := \
-	twrp_sapphire-user \
-	twrp_sapphire-userdebug \
-	twrp_sapphire-eng
+	twrp_sapphire-user
 #
