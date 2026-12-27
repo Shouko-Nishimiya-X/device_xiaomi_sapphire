@@ -14,8 +14,6 @@ on early-fs
     write /proc/sys/walt/sched_lib_name "recovery,magiskboot,Updater,updater,update_engine_sideload"
     write /proc/sys/walt/sched_lib_mask_force 255
 
-on init
-    start boot-hal-1-2
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
@@ -41,7 +39,6 @@ on property:twrp.modules.loaded=true
     chmod 0666 /sys/class/leds/vibrator/state
     chmod 0666 /sys/class/leds/vibrator/brightness
     write /sys/class/leds/vibrator/trigger transient
-    restart vibratorfeature-hal-service
 
 on property:twrp.modules.loaded=true
     mkdir /firmware

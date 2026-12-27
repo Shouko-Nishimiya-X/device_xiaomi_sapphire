@@ -132,6 +132,7 @@ RECOVERY_SDCARD_ON_DATA := true
 
 # screen
 TW_NO_SCREEN_BLANK := true
+TW_FRAMERATE := 120
 
 # python
 TW_INCLUDE_PYTHON := true
