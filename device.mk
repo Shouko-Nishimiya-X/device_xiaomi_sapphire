@@ -8,7 +8,7 @@
 #
 
 # OrangeFox community branding (shown in About / Credits)
-OF_MAINTAINER := IseaMan
+OF_MAINTAINER ?= Community
 
 # Configure base.mk
 $(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
@@ -34,7 +34,9 @@ TARGET_OTA_ASSERT_DEVICE := sapphire,sapphiren
 
 # Boot control, Firmware
 PRODUCT_PACKAGES += \
+    android.hardware.boot@1.2-impl-qti \
     android.hardware.boot@1.2-impl-qti.recovery \
+    android.hardware.boot@1.2-service \
     miui_prebuilt
 
 # FastbootD support
